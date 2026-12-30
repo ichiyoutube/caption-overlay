@@ -1,0 +1,6 @@
+# Build artifacts
+/target
+
+# Whisper model files — large binaries, download once (see README "Get the
+# model")
+/models/*.bin

@@ -1,0 +1,17 @@
+[package]
+name = "caption-overlay"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+eframe = "0.29"
+whisper-rs = "0.15"
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_System_Com",
+    "Win32_System_Variant",
+] }
+
+[profile.release]
+lto = true
