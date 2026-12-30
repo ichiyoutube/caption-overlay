@@ -473,10 +473,21 @@ fn stt_worker(
     ) {
         Ok(c) => c,
         Err(e) => {
-            set_status(
-                &state,
-                format!("Could not load model '{}': {e}", model_path.display()),
-            );
+            // A missing file is the common case for a copied-out exe: say
+            // exactly where the models folder is expected.
+            let msg = if !model_path.exists() {
+                format!(
+                    "Model not found: {} — put it in a 'models' folder next to caption-overlay.exe (see the README to download it).",
+                    model_path
+                        .file_name()
+                        .unwrap_or_else(|| model_path.as_os_str())
+                        .to_string_lossy()
+                )
+            } else {
+                format!("Could not load model '{}': {e}", model_path.display())
+            };
+            eprintln!("[stt] {msg}");
+            set_status(&state, msg);
             return;
         }
     };
@@ -674,12 +685,11 @@ fn stt_worker(
     eprintln!("[stt] audio channel closed, worker exiting");
 }
 
-/// If the model path is relative and missing from the current directory,
-/// try resolving it next to the executable instead.
+/// Resolve a model path for a portable release: a `models\` folder next to
+/// the executable wins, so the app finds its models no matter what the
+/// current working directory is (double-click, shortcut, Start-Process...).
+/// The cwd-relative path is only a fallback for development runs.
 fn resolve_model(p: &std::path::Path) -> PathBuf {
-    if p.exists() {
-        return p.to_path_buf();
-    }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             let candidate = dir.join(p);

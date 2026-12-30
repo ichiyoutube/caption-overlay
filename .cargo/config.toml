@@ -1,0 +1,3 @@
+# Static CRT: the release exe runs on machines without the VC++ runtime.
+[build]
+rustflags = ["-C", "target-feature=+crt-static"]
